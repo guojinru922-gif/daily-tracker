@@ -22,6 +22,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="今日记录">
 <meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>今日记录</title>
 <link rel="manifest" href="manifest-mobile.json">
 <link rel="icon" href="icon-180.png" sizes="180x180" type="image/png">
@@ -38,7 +41,7 @@
   --radius:16px; --radius-sm:12px; --radius-lg:22px; --radius-xl:26px;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bottom:env(safe-area-inset-bottom,0px);
-  --c-work:#7590B0; --c-inspiration:#D89AAD; --c-milktea:#C4A87F;
+  --c-work:#7590B0; --c-milktea:#D89AAD;
   --c-thoughts:#9086C8; --c-poop:#B0997F; --c-shower:#6BB8B0;
   --c-housework:#7AAE7A; --c-chore:#D9A05F;
   /* Flat, desaturated accent for UI chrome (buttons, focus, active states) */
@@ -187,8 +190,7 @@ input,textarea{font-family:inherit;font-size:16px}
 .entry-pill:active{transform:scale(.96)}
 .entry-pill-icon{font-size:13px;flex-shrink:0}
 .entry-pill.cat-work{background:#E8F1FA;border-color:var(--c-work);color:var(--c-work)}
-.entry-pill.cat-inspiration{background:#FFF0F3;border-color:var(--c-inspiration);color:var(--c-inspiration)}
-.entry-pill.cat-milktea{background:#FBF5EE;border-color:var(--c-milktea);color:#B89860}
+.entry-pill.cat-milktea{background:#FBEDF1;border-color:var(--c-milktea);color:#A04A6A}
 .entry-pill.cat-thoughts{background:#EDE8FA;border-color:var(--c-thoughts);color:var(--c-thoughts)}
 .entry-pill.cat-poop{background:#F5EDE0;border-color:var(--c-poop);color:var(--c-poop)}
 .entry-pill.cat-shower{background:#E5FAF9;border-color:var(--c-shower);color:var(--c-shower)}
@@ -196,8 +198,7 @@ input,textarea{font-family:inherit;font-size:16px}
 .entry-pill.cat-chore{background:#FFF0E6;border-color:var(--c-chore);color:var(--c-chore)}
 /* 圆点模式(筛选前) */
 .entry-pill.dot-work::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-work);flex-shrink:0;opacity:.8}
-.entry-pill.dot-inspiration::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-inspiration);flex-shrink:0;opacity:.8}
-.entry-pill.dot-milktea::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-milktea);flex-shrink:0;opacity:.8}
+.entry-pill.dot-milktea::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-milktea);flex-shrink:0;opacity:.9}
 .entry-pill.dot-thoughts::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-thoughts);flex-shrink:0;opacity:.8}
 .entry-pill.dot-poop::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-poop);flex-shrink:0;opacity:.8}
 .entry-pill.dot-shower::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-shower);flex-shrink:0;opacity:.8}
@@ -242,6 +243,8 @@ input,textarea{font-family:inherit;font-size:16px}
   flex:1;min-width:0;
   font-size:13px;color:var(--text-1);line-height:1.5;
   word-break:break-word;white-space:pre-wrap;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow:hidden;text-overflow:ellipsis;
 }
 
 /* New entry flash + send pop */
@@ -261,11 +264,15 @@ input,textarea{font-family:inherit;font-size:16px}
 /* ===== Week View (Apple Calendar Style) ===== */
 .week-view-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;scrollbar-width:none}
 .week-view-wrap::-webkit-scrollbar{display:none}
-.week-view-table{display:flex;min-width:max-content;gap:6px;padding:0 2px}
+.week-view-table{display:flex;min-width:max-content;gap:6px;padding:0 2px;align-items:flex-start}
 .week-col{
   flex:0 0 78px;min-width:78px;display:flex;flex-direction:column;
 }
 .week-col:last-child{border-right:none}
+/* Monday = start of a new week: a slightly stronger divider so the continuous
+   strip still reads as weeks (past → today → future all in one flow). */
+.week-col-ws{border-left:2px solid var(--border)}
+.week-col-sat,.week-col-sun{background:#FAFAFB}
 .week-col-header{
   text-align:center;padding:10px 3px 8px;
   border-bottom:1px solid var(--border-light);
@@ -294,7 +301,7 @@ input,textarea{font-family:inherit;font-size:16px}
 .week-entry{
   margin-bottom:6px;padding:6px 7px;border-radius:7px;
   font-size:12px;font-weight:500;color:var(--text-1);line-height:1.5;
-  word-break:break-word;cursor:pointer;transition:transform .15s;
+  overflow-wrap:break-word;word-break:normal;cursor:pointer;transition:transform .15s;
   background:#fff;
   border:1px solid var(--border-light);
   border-left:3px solid var(--cat-color,#ccc);
@@ -304,6 +311,9 @@ input,textarea{font-family:inherit;font-size:16px}
 }
 .week-entry:active{transform:scale(.97);opacity:.85}
 .week-empty{font-size:11px;color:var(--text-3);text-align:center;padding:24px 2px}
+/* Milktea items: filled peach so they match the category option color */
+/* No per-cat fill for pill-row / week-entry / month-day-pill — they all keep the default
+   white-card + colored left-border look (--cat-color). Same as work / thoughts / etc. */
 /* ===== Unified Filter Bar ===== */
 .filter-bar{
   display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:2px 0 4px;
@@ -364,13 +374,13 @@ input,textarea{font-family:inherit;font-size:16px}
 }
 
 /* Category legend */
-.cat-work{background:var(--c-work)}.cat-inspiration{background:var(--c-inspiration)}.cat-milktea{background:var(--c-milktea)}
+.cat-work{background:var(--c-work)}.cat-milktea{background:var(--c-milktea)}
 .cat-thoughts{background:var(--c-thoughts)}.cat-poop{background:var(--c-poop)}.cat-shower{background:var(--c-shower)}
 .cat-housework{background:var(--c-housework)}.cat-chore{background:var(--c-chore)}
-.cat-work-bg{background:#E8F1FA}.cat-inspiration-bg{background:#FFF0F3}.cat-milktea-bg{background:#FAF0E6}
+.cat-work-bg{background:#E8F1FA}.cat-milktea-bg{background:#FBEDF1}
 .cat-thoughts-bg{background:#EDE8FA}.cat-poop-bg{background:#F5EDE0}.cat-shower-bg{background:#E5FAF9}
 .cat-housework-bg{background:#E8F5E9}.cat-chore-bg{background:#FFF0E6}
-.cat-work-text{color:var(--c-work)}.cat-inspiration-text{color:var(--c-inspiration)}.cat-milktea-text{color:var(--c-milktea)}
+.cat-work-text{color:var(--c-work)}.cat-milktea-text{color:#A04A6A}
 .cat-thoughts-text{color:var(--c-thoughts)}.cat-poop-text{color:var(--c-poop)}.cat-shower-text{color:var(--c-shower)}
 .cat-housework-text{color:var(--c-housework)}.cat-chore-text{color:var(--c-chore)}
 
@@ -435,6 +445,17 @@ input,textarea{font-family:inherit;font-size:16px}
   cursor:pointer;transition:all .2s;background:var(--surface);user-select:none;
 }
 .shower-toggle.on{border-color:var(--c-shower);background:rgba(92,201,192,.1);color:var(--c-shower)}
+/* Milktea quick-branch panel (like shower's branch events) */
+.milktea-options{display:none;flex-wrap:wrap;gap:5px;margin-bottom:6px;align-items:center}
+.milktea-options.show{display:flex}
+.milktea-branch-group{display:flex;gap:4px;flex-wrap:wrap}
+.mt-branch-btn{
+  padding:4px 11px;border-radius:14px;font-size:11px;font-weight:600;
+  border:1.5px solid var(--c-milktea);transition:all .15s;
+  background:var(--surface);color:#A04A6A;cursor:pointer;user-select:none;
+}
+.mt-branch-btn:active{background:#A04A6A;color:#fff;border-color:#A04A6A}
+
 .input-row{display:flex;gap:8px;align-items:flex-end}
 .input-area{
   flex:1;border:2px solid var(--border);border-radius:22px;padding:10px 14px;
@@ -552,21 +573,89 @@ input,textarea{font-family:inherit;font-size:16px}
 .day-modal-btn.view{background:var(--pink-1);color:var(--text-2)}
 .day-modal-btn.close{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(107,155,210,.2)}
 
+/* ===== Entry Detail Modal — tap a pill to expand to full text ===== */
+.entry-detail-overlay{
+  position:fixed;inset:0;z-index:260;background:rgba(45,27,46,.35);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity var(--anim-fast) var(--curve-light);
+  padding:20px;
+}
+.entry-detail-overlay.show{opacity:1;pointer-events:auto}
+.entry-detail-modal{
+  background:var(--surface);border-radius:var(--radius-xl);
+  width:100%;max-width:440px;max-height:90vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:18px 18px calc(18px + var(--safe-bottom));
+  transform:translateY(20px) scale(.96);
+  transition:transform var(--anim-slow) var(--curve-modal);
+  box-shadow:0 10px 40px rgba(0,0,0,.12);
+}
+.entry-detail-modal::-webkit-scrollbar{width:6px}
+.entry-detail-modal::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.entry-detail-overlay.show .entry-detail-modal{transform:translateY(0) scale(1)}
+.entry-detail-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+  padding-bottom:12px;border-bottom:1px solid var(--border-light);
+}
+.entry-detail-cat{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:var(--text-2);
+  padding:3px 10px;border-radius:10px;background:var(--pink-1);
+}
+.entry-detail-cat .cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.entry-detail-time{font-size:11px;color:var(--text-3);margin-left:auto}
+.entry-detail-close{
+  width:28px;height:28px;border-radius:50%;border:none;background:var(--pink-1);
+  font-size:18px;color:var(--text-3);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;transition:background .15s;
+  line-height:1;padding:0;
+}
+.entry-detail-close:active{background:var(--pink-2)}
+.entry-detail-content{
+  font-size:15px;line-height:1.7;color:var(--text-1);
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;
+  outline:none;min-height:40px;max-width:100%;
+  display:block;
+}
+.entry-detail-content[contenteditable="true"]{
+  background:#fff;outline:2px solid var(--accent);
+  outline-offset:2px;border-radius:6px;padding:6px 8px;
+}
+.entry-detail-actions{
+  display:flex;gap:10px;margin-top:16px;
+  padding-top:14px;border-top:1px solid var(--border-light);
+}
+.entry-detail-btn{
+  flex:1;padding:10px;border-radius:13px;font-size:13px;font-weight:600;
+  text-align:center;transition:all .2s;border:none;cursor:pointer;
+}
+.entry-detail-btn:active{transform:scale(.97)}
+.entry-detail-btn.edit{background:var(--pink-1);color:var(--text-2)}
+.entry-detail-btn.del{background:#FFE5E5;color:#E84040}
+.entry-detail-btn.save{background:var(--accent);color:#fff;box-shadow:0 3px 10px rgba(107,155,210,.2)}
+
 /* ===== Settings Modal ===== */
 .modal-overlay{
-  position:fixed;inset:0;z-index:200;background:rgba(45,27,46,.35);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:200;background:rgba(45,27,46,.45);
   display:flex;align-items:flex-end;justify-content:center;
   opacity:0;pointer-events:none;transition:opacity var(--anim-fast) var(--curve-light);
 }
 .modal-overlay.show{opacity:1;pointer-events:auto}
 .modal{
   background:var(--surface);border-radius:var(--radius-xl) var(--radius-xl) 0 0;
-  width:100%;max-width:380px;max-height:85vh;overflow-y:auto;
+  width:100%;max-width:380px;max-height:calc(85vh - var(--kb,0px));overflow-y:auto;
+  /* 手机端键盘弹出时把弹窗抬起，避免「保存/取消」被键盘遮挡 */
+  margin-bottom:var(--kb,0px);
   padding:22px 20px calc(28px + var(--safe-bottom));
-  transform:translateY(100%) scale(.96);transition:transform var(--anim-slow) var(--curve-modal);
+  /* iOS Safari: a `scale()` transform on a scrollable child of a
+     position:fixed overlay breaks tap targets on its children — the
+     buttons become unclickable. Keep only translateY so the sheet
+     still slides up but stays interactive. */
+  transform:translateY(100%);transition:transform var(--anim-slow) var(--curve-modal);
+  -webkit-transform:translateY(100%);
 }
-.modal-overlay.show .modal{transform:translateY(0) scale(1)}
+.modal-overlay.show .modal{transform:translateY(0);-webkit-transform:translateY(0)}
 .modal-handle{width:36px;height:4px;background:var(--pink-3);border-radius:2px;margin:0 auto 18px;opacity:.5}
 .modal-title{font-size:20px;font-weight:800;margin-bottom:20px;color:var(--text-1);letter-spacing:-0.3px}
 
@@ -767,13 +856,16 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
 .stock-card.cat-instant{border-color:#E89040;background:#FDF0E3}
 .stock-card.cat-snack{border-color:#CBB56B;background:#F7F1DD}
 .stock-card.cat-frozen{border-color:#6B9BD2;background:#EAF1FB}
+.stock-card.cat-drink{border-color:#E89AB6;background:#FCE7F0}
 /* <=3 days to expiry: force red regardless of category */
 .stock-card.expiring-soon{border-color:#E87870 !important;background:#FDECEC !important}
 .stock-card.expiring-soon .stock-card-meta,
 .stock-card.expiring-soon .stock-card-qty{color:#E87870 !important}
 /* long-press action sheet */
-.action-sheet{position:fixed;left:0;right:0;bottom:0;z-index:120;display:flex;flex-direction:column;gap:8px;padding:14px 16px calc(14px + var(--safe-bottom));background:var(--bg);border-top-left-radius:18px;border-top-right-radius:18px;box-shadow:0 -6px 24px rgba(0,0,0,.12);transform:translateY(100%) scale(.96);transition:transform var(--anim-slow) var(--curve-modal)}
-.action-sheet.show{transform:translateY(0) scale(1)}
+.sheet-backdrop{position:fixed;inset:0;z-index:118;background:rgba(45,27,46,.18);opacity:0;pointer-events:none;transition:opacity var(--anim-fast) var(--curve-light)}
+.sheet-backdrop.show{opacity:1;pointer-events:auto}
+.action-sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:120;display:flex;flex-direction:column;gap:8px;padding:14px 16px calc(14px + var(--safe-bottom));background:var(--bg);border-top-left-radius:18px;border-top-right-radius:18px;box-shadow:0 -6px 24px rgba(0,0,0,.12);transform:translateY(100%);transition:transform var(--anim-slow) var(--curve-modal);-webkit-transform:translateY(100%)}
+.action-sheet.show{transform:translateY(0);-webkit-transform:translateY(0)}
 .action-sheet-name{font-size:13px;font-weight:600;color:var(--text-1);text-align:center;padding-bottom:4px}
 .action-sheet-btn{padding:13px;border-radius:12px;border:none;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
 .action-sheet-btn.edit{background:var(--pink-1);color:var(--text-1)}
@@ -858,7 +950,6 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
 .ck-ic-pdd{color:#E87870;font-weight:700;font-size:10px}
 .ck-ic-pdd-a{color:#5BCB5B;font-size:10px}
 .ck-ic-pdd-b{color:#5BCB5B;font-size:10px}
-.ck-ic-tao{font-size:12px}
 .ck-pdd-note{font-size:9.5px;color:var(--text-2);background:#FFF8E5;padding:1px 4px;border-radius:4px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Multi-day 88 purchase: one bar per cell, visually merging into a continuous
@@ -1052,15 +1143,17 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
     display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
     overflow:hidden;text-overflow:ellipsis;white-space:pre-wrap;
   }
+  /* Wide screens: lay out exactly the 7 columns of the current week evenly
+     across the screen (no horizontal scroll). On mobile this rule does not
+     apply and the 42-day continuous timeline stays in effect. */
+  .week-view-wrap{overflow:visible;padding-bottom:0}
+  .week-view-table{min-width:0;width:100%;justify-content:stretch;gap:8px;padding:0}
+  .week-col{flex:1 1 0;min-width:90px;max-width:none}
   .week-col-body{padding:8px 6px}
   .week-col-wd{font-size:12px;margin-bottom:5px}
   .week-col-num{font-size:18px}
   .week-col-today .week-col-num{width:32px;height:32px}
   .week-col-header{padding:12px 4px 10px}
-  /* Week view: 7 cols evenly distributed & centered (cancel horizontal scroll) */
-  .week-view-wrap{overflow:visible;padding-bottom:0}
-  .week-view-table{min-width:0;width:100%;justify-content:center;gap:6px;padding:0}
-  .week-col{flex:1 1 0;min-width:0;max-width:140px}
   /* Month view: show event text pills inside day cells (hide dot indicator) */
   .month-day-dots{display:none}
   .month-day-pills{display:flex}
@@ -1095,6 +1188,29 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
   .ck-wrap,.stock-container{max-width:94vw}
   .add-bar{max-width:1000px}
 }
+/* ===== Recurring Events (v2) ===== */
+.rec-badge{font-size:10px;line-height:1;opacity:.65;margin-right:4px;flex:none}
+.rec-badge.adj{margin-left:2px;margin-right:0;opacity:.85}
+.rec-occ-date{text-align:center;color:var(--text-3);font-size:13px;margin:6px 0 12px;font-weight:500}
+.rec-occ-actions{display:flex;flex-direction:column;gap:8px}
+.pill-row.recurring{background:#FFFDF3}
+.week-entry.recurring{background:#FFFDF3}
+.month-day-pill.recurring{background:#FFFDF3}
+.rec-list{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.rec-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#F5F6F8;border:1px solid var(--border)}
+.rec-item-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.rec-item-main{flex:1;min-width:0}
+.rec-item-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-item-rule{font-size:12px;color:var(--text-3);margin-top:2px}
+.rec-item-actions{display:flex;gap:6px}
+.rec-item-btn{font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer}
+.rec-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rec-preset{font-size:13px;padding:8px 12px;border-radius:999px;background:var(--pink-1);color:var(--accent-strong);cursor:pointer}
+.rec-editor{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.rec-editor-title{font-weight:600;margin-bottom:10px}
+.rec-wd-row{display:flex;flex-wrap:wrap;gap:6px}
+.rec-wd{display:flex;align-items:center;gap:4px;font-size:13px;padding:6px 8px;border:1px solid var(--border);border-radius:8px}
+.setting-btn.danger{background:#E5484D;color:#fff;border:none}
 </style>
 <script src="https://beacon.cdn.qq.com/sdk/4.5.9/beacon_web.min.js"></script>
 <script>
@@ -1244,6 +1360,11 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
     <div class="shower-toggle" data-opt="lotion" onclick="UI.toggleShowerOption('lotion')">身体乳</div>
     <div class="shower-toggle" data-opt="mask" onclick="UI.toggleShowerOption('mask')">面膜</div>
   </div>
+  <div class="milktea-options" id="milkteaOptions">
+    <div class="milktea-branch-group">
+      <div class="mt-branch-btn" onclick="UI.quickMilktea('咖啡☕️')">☕️ 咖啡</div>
+    </div>
+  </div>
   <div class="input-row">
     <button class="add-type-btn" id="addTypeBtn" type="button" aria-label="展开记录类型选择" title="点击展开类型"><span id="addTypeIcon">💼</span></button>
     <textarea class="input-area" id="entryInput" placeholder="记录此刻..." rows="1" oninput="UI.onInputChange()" onkeydown="UI.onInputKey(event)"></textarea>
@@ -1306,6 +1427,10 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
     <button class="setting-btn outline" onclick="UI.exportCSV()">📄 导出记录(CSV)</button>
 
     <div style="height:1px;background:var(--border);margin:20px 0"></div>
+    <button class="setting-btn primary" onclick="UI.openRecurringManager()">🔁 重复事件（生日 / 经期 / 纪念日…）</button>
+    <div class="setting-hint">设置按 天 / 周 / 月 / 年 或固定周期自动重复出现的事件，会自动显示在各日期上。</div>
+
+    <div style="height:1px;background:var(--border);margin:20px 0"></div>
     <div class="setting-hint">
       💡 配置说明：<br>
       1. 在 <strong>supabase.com</strong> 创建免费项目<br>
@@ -1330,6 +1455,81 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
   </div>
 </div>
 
+<!-- Recurring Events Modal -->
+<div class="modal-overlay" id="recurringModal" onclick="UI.closeModal(event,'recurringModal')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:480px">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔁 重复事件</div>
+    <div id="recurringList" class="rec-list"></div>
+    <div class="rec-presets">
+      <span class="rec-preset" onclick="UI.openRecurringEditor(null,'birthday')">🎂 生日</span>
+      <span class="rec-preset" onclick="UI.openRecurringEditor(null,'period')">🩸 经期</span>
+      <span class="rec-preset" onclick="UI.openRecurringEditor(null,'anniv')">💍 纪念日</span>
+      <span class="rec-preset" onclick="UI.openRecurringEditor(null,'weekly')">📅 每周</span>
+      <span class="rec-preset" onclick="UI.openRecurringEditor(null,'monthly')">🗓 每月</span>
+    </div>
+    <button class="setting-btn primary" onclick="UI.openRecurringEditor()">＋ 自定义重复事件</button>
+
+    <div id="recEditor" class="rec-editor" style="display:none">
+      <div class="rec-editor-title" id="recEditorTitle">添加重复事件</div>
+      <div class="setting-group">
+        <label class="setting-label">标题</label>
+        <input class="setting-input" id="recTitle" placeholder="例如：妈妈的生日">
+      </div>
+      <div class="setting-group">
+        <label class="setting-label">图标（可选 emoji）</label>
+        <input class="setting-input" id="recIcon" placeholder="🎂" maxlength="4">
+      </div>
+      <div class="setting-group">
+        <label class="setting-label">颜色（分类）</label>
+        <select class="setting-input" id="recCategory"></select>
+      </div>
+      <div class="setting-group">
+        <label class="setting-label">重复方式</label>
+        <select class="setting-input" id="recType" onchange="UI.recTypeChanged()">
+          <option value="daily">每天</option>
+          <option value="weekly">每周（选星期）</option>
+          <option value="monthly">每月（几号）</option>
+          <option value="yearly">每年（月-日）</option>
+          <option value="interval">每 N 天（固定周期，如经期）</option>
+        </select>
+      </div>
+      <div id="recTypeOpts"></div>
+      <div class="setting-group">
+        <label class="setting-label">备注（可选）</label>
+        <input class="setting-input" id="recNote" placeholder="备注">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="setting-btn primary" style="flex:1" onclick="UI.saveRecurring()">保存</button>
+        <button class="setting-btn outline" style="flex:1" onclick="UI.recEditorCancel()">取消</button>
+        <button class="setting-btn danger" id="recDeleteBtn" style="flex:1;display:none" onclick="UI.deleteRecurringConfirm()">删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recurring Occurrence Action Sheet -->
+<div class="modal-overlay" id="recOccurrenceModal" onclick="UI.closeModal(event,'recOccurrenceModal')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width:460px">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="recOccTitle">重复事件</div>
+    <div class="rec-occ-date" id="recOccDate"></div>
+    <div class="rec-occ-actions">
+      <button class="setting-btn outline" onclick="UI.recOccSkip()">⏭ 跳过这次（没发生）</button>
+      <button class="setting-btn outline" onclick="UI.recOccReschedule()">📅 改到这天…</button>
+      <button class="setting-btn outline" id="recOccRestoreBtn" style="display:none" onclick="UI.recOccRestore()">↩ 还原这次调整</button>
+      <button class="setting-btn primary" onclick="UI.recOccEdit()">✏️ 编辑规则</button>
+      <button class="setting-btn danger" onclick="UI.recOccDelete()">🗑 删除整个重复事件</button>
+    </div>
+    <div class="setting-group" id="recOccDateWrap" style="display:none;margin-top:10px">
+      <label class="setting-label">改到哪一天</label>
+      <input type="date" class="setting-input" id="recOccNewDate">
+      <button class="setting-btn primary" style="margin-top:8px" onclick="UI.recOccApplyNewDate()">确定</button>
+    </div>
+    <button class="setting-btn outline" style="margin-top:10px" onclick="UI.closeModal(event,'recOccurrenceModal')">取消</button>
+  </div>
+</div>
+
 <!-- Day Detail Modal -->
 <div class="day-modal-overlay" id="dayModal" onclick="UI.closeDayModal(event)">
   <div class="day-modal" onclick="event.stopPropagation()">
@@ -1346,6 +1546,19 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
       <button class="day-modal-btn view" onclick="UI.fromDayModalToDayView()">📅 查看日视图</button>
       <button class="day-modal-btn close" onclick="UI.closeDayModal()">关闭</button>
     </div>
+  </div>
+</div>
+
+<!-- Entry Detail Modal — tap a pill to see full text + edit/delete -->
+<div class="entry-detail-overlay" id="entryDetailModal" onclick="UI.closeEntryDetail(event)">
+  <div class="entry-detail-modal" onclick="event.stopPropagation()">
+    <div class="entry-detail-head">
+      <span class="entry-detail-cat" id="entryDetailCat"></span>
+      <span class="entry-detail-time" id="entryDetailTime"></span>
+      <button class="entry-detail-close" onclick="UI.closeEntryDetail()">×</button>
+    </div>
+    <div class="entry-detail-content" id="entryDetailContent"></div>
+    <div class="entry-detail-actions" id="entryDetailActions"></div>
   </div>
 </div>
 
@@ -1407,6 +1620,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
 </div>
 
 <!-- Stock item long-press action sheet -->
+<div class="sheet-backdrop" id="stockActionBackdrop" onclick="SP.closeAction()"></div>
 <div class="action-sheet" id="stockActionSheet">
   <div class="action-sheet-name" id="stockActionName"></div>
   <button class="action-sheet-btn edit" onclick="SP.actionEdit()">✏️ 修改数据</button>
@@ -1463,8 +1677,7 @@ body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after{
 /* ===== Categories ===== */
 const CATEGORIES = [
   { id:'work', name:'工作记录', icon:'💼', color:'#6B9BD2', bgClass:'cat-work-bg', textClass:'cat-work-text', dotClass:'cat-work' },
-  { id:'inspiration', name:'灵感记录', icon:'💡', color:'#F0A0B8', bgClass:'cat-inspiration-bg', textClass:'cat-inspiration-text', dotClass:'cat-inspiration' },
-  { id:'milktea', name:'奶茶', icon:'🧋', color:'#C9A87C', bgClass:'cat-milktea-bg', textClass:'cat-milktea-text', dotClass:'cat-milktea' },
+  { id:'milktea', name:'奶茶', icon:'🧋', color:'#D89AAD', bgClass:'cat-milktea-bg', textClass:'cat-milktea-text', dotClass:'cat-milktea' },
   { id:'thoughts', name:'今日思考', icon:'💭', color:'#9B8BEE', bgClass:'cat-thoughts-bg', textClass:'cat-thoughts-text', dotClass:'cat-thoughts' },
   { id:'poop', name:'💩', icon:'💩', color:'#B8A080', bgClass:'cat-poop-bg', textClass:'cat-poop-text', dotClass:'cat-poop' },
   { id:'shower', name:'洗澡', icon:'🚿', color:'#5CC9C0', bgClass:'cat-shower-bg', textClass:'cat-shower-text', dotClass:'cat-shower' },
@@ -1495,6 +1708,7 @@ let state = {
   },
   syncStatus: 'disconnected',
   templates: [],
+  recurring: { items: [], tomb: [] },
 };
 
 let supabaseClient = null;
@@ -1582,6 +1796,11 @@ const Storage = {
         });
         if (demoRemoved) Storage.save();
         if (Array.isArray(data.templates)) state.templates = data.templates;
+        // Recurring events (v2): support both new {items,tomb} and legacy array shape.
+        if (data.recurring) {
+          if (Array.isArray(data.recurring)) state.recurring = { items: data.recurring, tomb: [] };
+          else state.recurring = { items: (data.recurring.items || []), tomb: (data.recurring.tomb || []) };
+        }
       }
     } catch(e) { console.warn('Load failed:', e); }
 
@@ -1617,7 +1836,7 @@ const Storage = {
       { d: -3, cat: 'milktea', txt: '午后红茶拿铁' },
       { d: -3, cat: 'shower', txt: '🛀 洗澡 身体乳' },
       { d: -2, cat: 'work', txt: '前端组件库优化, 完成了 Card, Button, Modal 三个组件的二次封装, 文档同步更新' },
-      { d: -2, cat: 'inspiration', txt: '想到一个新的日历交互方案, 用滑块切换日期, 配合同步的卡片切换动效' },
+      { d: -2, cat: 'thoughts', txt: '想到一个新的日历交互方案, 用滑块切换日期, 配合同步的卡片切换动效' },
       { d: -2, cat: 'milktea', txt: '茉莉奶绿' },
       { d: -2, cat: 'poop', txt: '💩' },
       { d: -1, cat: 'thoughts', txt: '时间管理最重要的是优先级排序, 其次是专注度, 最后才是效率本身' },
@@ -1627,7 +1846,7 @@ const Storage = {
       { d: 0, cat: 'work', txt: '喝水' },
       { d: 0, cat: 'milktea', txt: '去楼下买了杯珍珠奶茶' },
       { d: 0, cat: 'shower', txt: '下午和同事去看了场电影很开心呀' },
-      { d: 0, cat: 'inspiration', txt: '今天把项目第一阶段的开发任务全部都完成了' },
+      { d: 0, cat: 'work', txt: '今天把项目第一阶段的开发任务全部都完成了' },
       { d: 0, cat: 'thoughts', txt: '这周读完了三本书并且写了两篇读书笔记收获很大准备下周继续坚持' },
       { d: 0, cat: 'housework', txt: '周末计划和家人一起去郊外爬山顺便带些野餐食物再拍一些好看的照片回来整理成相册纪念' },
       { d: 0, cat: 'chore', txt: '早上出门忘记带伞结果下午突然下起大雨只好在便利店躲了一会儿雨顺便买了热饮暖暖身子回家路上买了面包吃着' },
@@ -1663,6 +1882,7 @@ const Storage = {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         entries: state.entries,
         templates: state.templates,
+        recurring: state.recurring,
       }));
     } catch(e) { console.warn('Save failed:', e); }
   },
@@ -1737,8 +1957,9 @@ const Sync = {
       Sync.setStatus('connected');
       UI.showToast('✅ 正在同步数据...');
       Sync.fullSync();
+      Sync.pullBlobs(true, true); // 手动连接时也立即拉取签到/囤货数据，避免遗漏
       TimerManager.clearInterval('sync');
-      TimerManager.interval('sync', () => Sync.pull(), 20000);
+      TimerManager.interval('sync', () => { Sync.pull(); Sync.pullBlobs(true); }, 20000);
       return true;
     } catch(e) {
       UI.showToast('❌ 连接失败: ' + e.message);
@@ -1978,13 +2199,13 @@ const Sync = {
   _loadBlobTs() { try { this.blobTs = JSON.parse(localStorage.getItem('sync_blob_ts')) || {}; } catch(e){ this.blobTs = {}; } },
   _saveBlobTs() { try { localStorage.setItem('sync_blob_ts', JSON.stringify(this.blobTs)); } catch(e){} },
   _isEmptyBlob(key, obj) {
+    if (key === 'recurring') return !(obj && ((obj.items && obj.items.length) || (obj.tomb && obj.tomb.length)));
     if (key === 'stockpile') return !Array.isArray(obj) || obj.length === 0;
     if (key === 'checkin') {
       if (!obj || typeof obj !== 'object') return true;
       const t88 = Array.isArray(obj.taobao88) ? obj.taobao88.length : 0;
       const pdd = obj.pdd && typeof obj.pdd === 'object' ? Object.keys(obj.pdd).length : 0;
-      const ts = obj.taobaoSignin && typeof obj.taobaoSignin === 'object' ? Object.keys(obj.taobaoSignin).length : 0;
-      return t88 === 0 && pdd === 0 && ts === 0;
+      return t88 === 0 && pdd === 0;
     }
     return false;
   },
@@ -2023,6 +2244,7 @@ const Sync = {
       // union of all devices (merge happens in _applyBlob, so this is safe).
       if (SP && SP.items && SP.items.length) this.pushBlob('stockpile', SP.items);
       if (CK && CK.data) this.pushBlob('checkin', CK.data);
+      if (state.recurring && (state.recurring.items.length || (state.recurring.tomb && state.recurring.tomb.length))) this.pushBlob('recurring', state.recurring);
       if (changed) { if (SP) SP.render(); if (CK) CK.render(); }
       if (!silent && UI.updateSyncUI) UI.updateSyncUI();
     } catch(e) { console.warn('pullBlobs failed', e); }
@@ -2045,10 +2267,38 @@ const Sync = {
       if (data.pdd && typeof data.pdd === 'object' && Object.keys(data.pdd).length) {
         CK.data.pdd = Object.assign({}, CK.data.pdd, data.pdd);
       }
-      if (data.taobaoSignin && typeof data.taobaoSignin === 'object' && Object.keys(data.taobaoSignin).length) {
-        CK.data.taobaoSignin = Object.assign({}, CK.data.taobaoSignin, data.taobaoSignin);
-      }
+      // TOMBSTONE: permanently honor deletions across devices / cloud pulls.
+      // Cloud blob may still contain an item we deleted; filter it out so it
+      // can never resurrect. Tombstone also propagates to other devices.
+      const lt = (CK.data.tomb && Array.isArray(CK.data.tomb.t88)) ? CK.data.tomb.t88 : [];
+      const rt = (data.tomb && Array.isArray(data.tomb.t88)) ? data.tomb.t88 : [];
+      const allT88 = Array.from(new Set([...lt, ...rt]));
+      const ln = (CK.data.tomb && Array.isArray(CK.data.tomb.notes)) ? CK.data.tomb.notes : [];
+      const rn = (data.tomb && Array.isArray(data.tomb.notes)) ? data.tomb.notes : [];
+      const allNotes = Array.from(new Set([...ln, ...rn]));
+      CK.data.tomb = { t88: allT88, notes: allNotes };
+      if (allT88.length) CK.data.taobao88 = CK.data.taobao88.filter(e => !allT88.includes(e.id));
+      if (allNotes.length) allNotes.forEach(d => { delete CK.data.pdd.notes[d]; });
       CK.save();
+    }
+    else if (key === 'recurring' && typeof data === 'object') {
+      // Merge by id (remote wins on newer updatedAt), union tombstones so
+      // deletions propagate across devices — same safety model as checkin.
+      const local = state.recurring;
+      const map = {};
+      (local.items || []).forEach(x => { if (x && x.id) map[x.id] = x; });
+      (Array.isArray(data.items) ? data.items : []).forEach(x => {
+        if (x && x.id) { const l = map[x.id]; if (!l || (x.updatedAt || 0) >= (l.updatedAt || 0)) map[x.id] = x; }
+      });
+      const lt = local.tomb || [];
+      const rt = data.tomb || [];
+      const allTomb = Array.from(new Set([...lt, ...rt]));
+      local.tomb = allTomb;
+      let items = Object.values(map);
+      if (allTomb.length) items = items.filter(x => !allTomb.includes(x.id));
+      local.items = items;
+      Storage.save();
+      if (UI && UI.render) UI.render();
     }
   },
   async forceSync() {
@@ -2317,7 +2567,7 @@ const UI = {
 
   renderDayView() {
     const date = state.selectedDate;
-    const allEntries = Entries.getByDate(date);
+    const allEntries = UI.mergedForDate(date).all;
     const filterCat = state.filterCategory;
     const entries = filterCat ? allEntries.filter(e => e.category === filterCat) : allEntries;
     const isToday = DateUtil.isToday(date);
@@ -2343,10 +2593,18 @@ const UI = {
 
   renderPillRow(entry, date) {
     const cat = CAT_MAP[entry.category] || CAT_MAP.work;
-    const disp = UI.isMobile() ? UI.truncate(entry.content, 40) : entry.content;
+    const disp = entry.content;
+    if (entry.recurring) {
+      return `
+      <div class="pill-row recurring" data-id="${entry.id}" data-date="${date}" style="--cat-color:${cat.color}" onclick="UI.openRecurringOccurrence('${entry.defId}','${date}')">
+        <span class="rec-badge">🔁</span>${entry.adjusted ? '<span class="rec-badge adj" title="已调整">✏️</span>' : ''}
+        <div class="pill-row-text">${UI.escapeHtml(disp)}</div>
+      </div>`;
+    }
     return `
       <div class="pill-row" data-id="${entry.id}" data-date="${date}"
         style="--cat-color:${cat.color}"
+        onclick="UI.openEntryDetail('${date}','${entry.id}')"
         ontouchstart="UI._lpStart(event,'${date}','${entry.id}')"
         ontouchend="UI._lpCancel()"
         ontouchmove="UI._lpCancel()"
@@ -2371,8 +2629,27 @@ const UI = {
     return h;
   },
 
+  getWeekViewDates() {
+    // Adaptive by viewport width:
+    //  • Desktop / iPad (>=768px): only the 7 days of the current week, laid out
+    //    evenly across the screen — readable columns, no horizontal scroll.
+    //  • Mobile (<768px): a continuous 6-week (42 day) scrollable strip so the
+    //    user can always slide right from "today" to see future days without
+    //    hitting a blank edge (the v5 of the timeline).
+    const weekStart = DateUtil.getWeekDates(state.currentDate)[0];
+    if (!UI.isMobile()) {
+      const arr = [];
+      for (let i = 0; i < 7; i++) arr.push(DateUtil.addDays(weekStart, i));
+      return arr;
+    }
+    const start = DateUtil.addDays(weekStart, -14);
+    const arr = [];
+    for (let i = 0; i < 42; i++) arr.push(DateUtil.addDays(start, i));
+    return arr;
+  },
+
   renderWeekView() {
-    const weekDates = DateUtil.getWeekDates(state.currentDate);
+    const dates = UI.getWeekViewDates();
     const filterCat = state.filterCategory;
     const wdNames = ['日','一','二','三','四','五','六'];
     let html = '';
@@ -2382,15 +2659,16 @@ const UI = {
     html += '<div class="week-view-wrap">';
     html += '<div class="week-view-table">';
 
-    weekDates.forEach(d => {
+    dates.forEach(d => {
       const dateStr = DateUtil.format(d);
-      const allEntries = Entries.getByDate(dateStr);
+      const allEntries = UI.mergedForDate(dateStr).all;
       const isToday = DateUtil.isToday(dateStr);
       const wd = d.getDay();
       const todayClass = isToday ? ' week-col-today' : '';
       const sunClass = (wd === 0) ? ' week-col-sun' : '';
+      const wsClass = (wd === 1) ? ' week-col-ws' : '';
 
-      html += `<div class="week-col${todayClass}${sunClass}" onclick="UI.selectDate('${dateStr}')">`;
+      html += `<div class="week-col${todayClass}${sunClass}${wsClass}" data-date="${dateStr}" onclick="UI.selectDate('${dateStr}')">`;
 
       // Header: weekday + date number
       html += `<div class="week-col-header">`;
@@ -2407,15 +2685,47 @@ const UI = {
       } else {
         entries.forEach(entry => {
           const cat = CAT_MAP[entry.category] || CAT_MAP.work;
-          const wtext = UI.isMobile() ? UI.truncate(entry.content, 40) : entry.content;
-          html += `<div class="week-entry" style="--cat-color:${cat.color}">${UI.escapeHtml(wtext)}</div>`;
+          const wtext = entry.content;
+          if (entry.recurring) {
+            html += `<div class="week-entry recurring" style="--cat-color:${cat.color}" onclick="event.stopPropagation();UI.openRecurringOccurrence('${entry.defId}','${dateStr}')"><span class="rec-badge">🔁</span>${entry.adjusted ? '<span class="rec-badge adj" title="已调整">✏️</span>' : ''}${UI.escapeHtml(wtext)}</div>`;
+          } else {
+            html += `<div class="week-entry" style="--cat-color:${cat.color}" onclick="event.stopPropagation();UI.openDayModal('${dateStr}')">${UI.escapeHtml(wtext)}</div>`;
+          }
         });
       }
       html += `</div></div>`;
     });
 
     html += '</div></div>';
+    // Anchor today (or the current week) ~30% from the left so the user sees
+    // past days to the left and future days to the right, all in one connected strip.
+    setTimeout(() => UI.applyWeekViewScroll(state.currentDate, 0.3, false), 60);
     return html;
+  },
+
+  scrollWeekViewToToday(smooth = false) {
+    // Back-compat shim — scroll the today column into view.
+    UI.applyWeekViewScroll(new Date(), 0.3, smooth);
+  },
+
+  applyWeekViewScroll(date, ratio, smooth) {
+    const wrap = document.querySelector('.week-view-wrap');
+    if (!wrap) return;
+    const keyStr = DateUtil.format(date);
+    let target = null;
+    wrap.querySelectorAll('.week-col').forEach(c => {
+      if (c.dataset.date === keyStr) target = c;
+    });
+    if (!target) return;
+    const wrapRect = wrap.getBoundingClientRect();
+    const colRect = target.getBoundingClientRect();
+    const offsetLeft = colRect.left - wrapRect.left + wrap.scrollLeft;
+    const left = Math.max(0, offsetLeft - Math.round(wrap.clientWidth * (ratio || 0.3)));
+    if (smooth) {
+      wrap.scrollTo({ left, behavior: 'smooth' });
+    } else {
+      wrap.scrollLeft = left;
+    }
   },
 
   renderMonthView() {
@@ -2455,8 +2765,9 @@ const UI = {
         const isThisMonth = d.getMonth() === currentMonth;
         const isToday = DateUtil.isToday(dateStr);
         const isSelected = dateStr === state.monthSelectedDate;
-        const entries = state.entries[dateStr] || [];
-        const rawCats = Entries.categoriesByDate(dateStr);
+        const m = UI.mergedForDate(dateStr);
+        const entries = m.all;
+        const rawCats = Array.from(new Set(entries.map(e => e.category)));
         const cats = state.filterCategory ? rawCats.filter(c => c === state.filterCategory) : rawCats;
         const filteredCount = state.filterCategory ? entries.filter(e => e.category === state.filterCategory).length : entries.length;
         const displayEntries = state.filterCategory ? entries.filter(e => e.category === state.filterCategory) : entries;
@@ -2490,7 +2801,11 @@ const UI = {
             html += '<div class="month-day-pills">';
             displayEntries.slice(0, 3).forEach(entry => {
               const ec = CAT_MAP[entry.category] || CAT_MAP.work;
-              html += `<div class="month-day-pill" style="--cat-color:${ec.color}">${UI.escapeHtml(entry.content)}</div>`;
+              if (entry.recurring) {
+                html += `<div class="month-day-pill recurring" style="--cat-color:${ec.color}" onclick="UI.openRecurringOccurrence('${entry.defId}','${dateStr}')"><span class="rec-badge">🔁</span>${entry.adjusted ? '<span class="rec-badge adj" title="已调整">✏️</span>' : ''}${UI.escapeHtml(entry.content)}</div>`;
+              } else {
+                html += `<div class="month-day-pill" style="--cat-color:${ec.color}">${UI.escapeHtml(entry.content)}</div>`;
+              }
             });
             if (displayEntries.length > 3) {
               html += `<div class="month-day-pill more">+${displayEntries.length - 3}</div>`;
@@ -2506,7 +2821,7 @@ const UI = {
     // Inline day detail (when a date is selected in month view)
     if (state.monthSelectedDate) {
       const selDate = state.monthSelectedDate;
-      const selEntries = Entries.getByDate(selDate);
+      const selEntries = UI.mergedForDate(selDate).all;
       const selD = DateUtil.parse(selDate);
       const selIsToday = DateUtil.isToday(selDate);
       html += '<div class="month-day-detail">';
@@ -2662,7 +2977,7 @@ const UI = {
     let html = '<div class="filter-bar">';
     html += `<div class="filter-chip ${!filterCat ? 'active' : ''}" style="background:var(--pink-1);color:var(--text-2)" onclick="UI.toggleFilter(null)">全部</div>`;
     CATEGORIES.forEach(cat => {
-      html += `<div class="filter-chip ${filterCat === cat.id ? 'active' : ''}" style="background:${cat.color}1A;color:${cat.color}" onclick="UI.toggleFilter('${cat.id}')"><span class="chip-emoji">${cat.icon}</span>${cat.name && cat.name !== cat.icon ? ' ' + cat.name : ''}</div>`;
+      html += `<div class="filter-chip ${filterCat === cat.id ? 'active' : ''}" style="background:${cat.color}1A;color:${cat.textColor || cat.color}" onclick="UI.toggleFilter('${cat.id}')"><span class="chip-emoji">${cat.icon}</span>${cat.name && cat.name !== cat.icon ? ' ' + cat.name : ''}</div>`;
     });
     html += '</div>';
     return html;
@@ -2675,7 +2990,7 @@ const UI = {
     CATEGORIES.forEach(cat => {
       const active = cat.id === state.selectedCategory;
       const label = (cat.name && cat.name !== cat.icon) ? cat.name : '';
-      html += `<div class="add-bar-cat-chip ${active ? 'active' : ''}" style="background:${cat.color}1A;color:${cat.color}" onclick="UI.selectCategory('${cat.id}')">`
+      html += `<div class="add-bar-cat-chip ${active ? 'active' : ''}" style="background:${cat.color}1A;color:${cat.textColor || cat.color}" onclick="UI.selectCategory('${cat.id}')">`
         + `<span class="add-bar-cat-icon">${cat.icon}</span>`
         + (label ? `<span>${label}</span>` : '')
         + `</div>`;
@@ -2687,7 +3002,8 @@ const UI = {
     state.selectedCategory = catId;
     UI.updateAddBarInfo();
     const showerPanel = document.getElementById('showerOptions');
-    const hidePanels = () => { showerPanel.classList.remove('show'); };
+    const mtPanel = document.getElementById('milkteaOptions');
+    const hidePanels = () => { showerPanel.classList.remove('show'); mtPanel.classList.remove('show'); };
     const input = document.getElementById('entryInput');
     if (catId === 'shower') {
       hidePanels();
@@ -2696,6 +3012,14 @@ const UI = {
       input.disabled = true;
       input.style.opacity = '0.5';
       UI.generateShowerContent();
+    } else if (catId === 'milktea') {
+      // 奶茶：显示分支快捷事件面板；输入框保持可用，可手输自定义奶茶事件
+      hidePanels();
+      mtPanel.classList.add('show');
+      input.placeholder = '可手输自定义奶茶，或点上方快捷事件';
+      input.disabled = false;
+      input.style.opacity = '1';
+      input.value = '';
     } else if (catId === 'poop') {
       hidePanels();
       input.placeholder = '记录此刻...';
@@ -2729,13 +3053,26 @@ const UI = {
     UI.updateSendBtn();
   },
 
+  // 奶茶分支快捷事件：点一下即记一条到奶茶大分类
+  quickMilktea(content) {
+    const entry = Entries.add('milktea', content);
+    UI.render();
+    requestAnimationFrame(() => {
+      const row = document.querySelector(`.pill-row[data-id="${entry.id}"]`);
+      if (row) { row.scrollIntoView({ behavior:'smooth', block:'center' }); row.classList.add('flash-new'); }
+    });
+    const sendBtn = document.getElementById('sendBtn');
+    if (sendBtn) { sendBtn.classList.add('pop'); setTimeout(() => sendBtn.classList.remove('pop'), 400); }
+    UI.showToast('🧋 ' + content + ' 已记录');
+  },
+
   updateTypeBtn() {
     const btn = document.getElementById('addTypeBtn');
     const icon = document.getElementById('addTypeIcon');
     if (!btn || !icon) return;
     const cat = CAT_MAP[state.selectedCategory] || CAT_MAP.work;
     icon.textContent = cat.icon;
-    btn.style.color = cat.color;
+    btn.style.color = cat.textColor || cat.color;
     btn.style.borderColor = cat.color;
     btn.style.background = cat.color + '1A';
   },
@@ -2880,7 +3217,7 @@ const UI = {
       html += `<div class="day-modal-cat-group">`;
       html += `<div class="day-modal-cat-label">`;
       html += `<span class="cat-dot" style="background:${cat.color}"></span>`;
-      html += `<span style="color:${cat.color}">${UI.catLabel(cat)}</span>`;
+      html += `<span style="color:${cat.textColor || cat.color}">${UI.catLabel(cat)}</span>`;
       html += `<span class="day-modal-cat-count">${list.length}条</span>`;
       html += `</div>`;
       list.forEach(entry => {
@@ -3039,9 +3376,9 @@ const UI = {
   },
 
   closeModal(e, id) {
-    if (e.target === e.currentTarget) {
-      document.getElementById(id).classList.remove('show');
-    }
+    if (e && e.target !== e.currentTarget) return;
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
   },
 
   saveSupabaseConfig() {
@@ -3067,6 +3404,7 @@ const UI = {
     const pushes = [];
     if (SP && SP.items) pushes.push(Sync.pushBlob('stockpile', SP.items));
     if (CK && CK.data) pushes.push(Sync.pushBlob('checkin', CK.data));
+    if (state.recurring && (state.recurring.items.length || (state.recurring.tomb && state.recurring.tomb.length))) pushes.push(Sync.pushBlob('recurring', state.recurring));
     Promise.all([
       ...pushes,
       Sync.fullSync(),
@@ -3126,8 +3464,11 @@ const UI = {
 
   goToToday() {
     const today = new Date();
+    const todayStr = DateUtil.format(today);
+    const wasAlreadyToday = DateUtil.format(state.currentDate) === todayStr;
+
     state.currentDate = today;
-    state.selectedDate = DateUtil.format(today);
+    state.selectedDate = todayStr;
     // Respect the user's current view (day/week/month) — do NOT force day,
     // otherwise clicking "今天" in week/month jumps back to day view.
     if (state.view === 'month') state.monthSelectedDate = null;
@@ -3136,11 +3477,36 @@ const UI = {
     });
     const addBar = document.getElementById('addBar');
     if (addBar) addBar.classList.toggle('hidden', state.view === 'month');
-    UI.render();
-    UI.renderDateStrip();
-    UI.updateDateStripVisibility();
-    UI.updateDateStripMonth();
-    if (state.view === 'day') UI.scrollDateStripToSelected();
+
+    if (state.view === 'week') {
+      if (DateUtil.format(state.currentDate) === todayStr) {
+        // Already anchored on today's week → no re-render (no flash). Just
+        // ease the today column back into view if the user had scrolled away.
+        setTimeout(() => UI.applyWeekViewScroll(today, 0.3, true), 60);
+      } else {
+        // Crossed into a different week (user had navigated away) → re-render so
+        // today is back in the strip, then land on it.
+        state.currentDate = today;
+        state.selectedDate = todayStr;
+        UI.render();
+        UI.renderDateStrip();
+        UI.updateDateStripVisibility();
+        UI.updateDateStripMonth();
+      }
+    } else if (state.view === 'day') {
+      if (!wasAlreadyToday) {
+        UI.render();
+        UI.renderDateStrip();
+        UI.updateDateStripVisibility();
+        UI.updateDateStripMonth();
+      }
+      UI.scrollDateStripToSelected();
+    } else {
+      UI.render();
+      UI.renderDateStrip();
+      UI.updateDateStripVisibility();
+      UI.updateDateStripMonth();
+    }
   },
 
   navPrev() {
@@ -3260,6 +3626,85 @@ const UI = {
       UI.deleteDayModalEntry(date, entryId);
     };
     overlay.classList.add('show');
+  },
+
+  /* ----- Entry Detail Modal (tap a pill to see full text) ----- */
+  _entryDetailState: { date: null, entryId: null, oldContent: '' },
+
+  openEntryDetail(date, entryId) {
+    const entries = state.entries[date] || [];
+    const entry = entries.find(e => e.id === entryId);
+    if (!entry) return;
+    const cat = CAT_MAP[entry.category] || CAT_MAP.work;
+    const d = DateUtil.parse(date);
+    document.getElementById('entryDetailCat').innerHTML =
+      `<span class="cat-dot" style="background:${cat.color}"></span>${UI.catLabel(cat)}`;
+    document.getElementById('entryDetailTime').textContent =
+      `${d.getMonth()+1}月${d.getDate()}日 ${DateUtil.timeStr(entry.createdAt)}`;
+    const contentEl = document.getElementById('entryDetailContent');
+    contentEl.textContent = entry.content;
+    contentEl.contentEditable = 'false';
+    UI._entryDetailState = { date, entryId, oldContent: entry.content };
+    // Recurring: no edit/delete here (manage it in the recurring manager)
+    const actionsEl = document.getElementById('entryDetailActions');
+    if (entry.recurring) {
+      actionsEl.innerHTML =
+        `<button class="entry-detail-btn edit" onclick="UI.openRecurringOccurrence('${entry.defId}','${date}')">🔁 打开重复事件</button>`;
+    } else {
+      actionsEl.innerHTML =
+        `<button class="entry-detail-btn edit" onclick="UI.editEntryInDetail()">✏️ 编辑</button>` +
+        `<button class="entry-detail-btn del" onclick="UI.deleteEntryFromDetail()">🗑 删除</button>`;
+    }
+    document.getElementById('entryDetailModal').classList.add('show');
+  },
+  closeEntryDetail(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('entryDetailModal').classList.remove('show');
+  },
+  editEntryInDetail() {
+    const contentEl = document.getElementById('entryDetailContent');
+    contentEl.contentEditable = 'true';
+    contentEl.focus();
+    const range = document.createRange();
+    range.selectNodeContents(contentEl);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    const actionsEl = document.getElementById('entryDetailActions');
+    actionsEl.innerHTML =
+      `<button class="entry-detail-btn edit" onclick="UI.cancelEditEntryInDetail()">取消</button>` +
+      `<button class="entry-detail-btn save" onclick="UI.saveEntryInDetail()">保存</button>`;
+  },
+  cancelEditEntryInDetail() {
+    const contentEl = document.getElementById('entryDetailContent');
+    contentEl.contentEditable = 'false';
+    contentEl.textContent = UI._entryDetailState.oldContent;
+    const { date, entryId } = UI._entryDetailState;
+    const actionsEl = document.getElementById('entryDetailActions');
+    actionsEl.innerHTML =
+      `<button class="entry-detail-btn edit" onclick="UI.editEntryInDetail()">✏️ 编辑</button>` +
+      `<button class="entry-detail-btn del" onclick="UI.deleteEntryFromDetail()">🗑 删除</button>`;
+  },
+  saveEntryInDetail() {
+    const contentEl = document.getElementById('entryDetailContent');
+    const newContent = contentEl.textContent.trim();
+    const { date, entryId, oldContent } = UI._entryDetailState;
+    if (!newContent) { UI.showToast('内容不能为空'); return; }
+    if (newContent !== oldContent) {
+      Entries.edit(date, entryId, newContent);
+      UI._entryDetailState.oldContent = newContent;
+      UI.showToast('已保存');
+    }
+    contentEl.contentEditable = 'false';
+    const actionsEl = document.getElementById('entryDetailActions');
+    actionsEl.innerHTML =
+      `<button class="entry-detail-btn edit" onclick="UI.editEntryInDetail()">✏️ 编辑</button>` +
+      `<button class="entry-detail-btn del" onclick="UI.deleteEntryFromDetail()">🗑 删除</button>`;
+  },
+  deleteEntryFromDetail() {
+    const { date, entryId } = UI._entryDetailState;
+    UI.closeEntryDetail();
+    UI.deleteEntry(date, entryId);
   },
 
 };
@@ -3445,6 +3890,7 @@ const SP = {
   CATS: [
     { id: 'fresh', name: '新鲜食材', icon: '🥬', color: '#5BCB5B' },
     { id: 'instant', name: '速食', icon: '🍜', color: '#E89040' },
+    { id: 'drink', name: '饮料', icon: '🥤', color: '#E89AB6' },
     { id: 'snack', name: '零食', icon: '🍪', color: '#CBB56B' },
     { id: 'frozen', name: '冷冻货', icon: '❄️', color: '#6B9BD2' },
   ],
@@ -3503,7 +3949,7 @@ const SP = {
       else { metaText = `${it.expiryDate} 到期`; }
     }
     const cls = `stock-card cat-${c.id}${near ? ' expiring-soon' : ''}`;
-    const lp = `ontouchstart="SP._lpStart(event,'${it.id}')" ontouchend="SP._lpCancel()" ontouchmove="SP._lpCancel()" onmousedown="SP._lpStart(event,'${it.id}')" onmouseup="SP._lpCancel()" onmouseleave="SP._lpCancel()" oncontextmenu="SP.showActions('${it.id}');return false"`;
+    const lp = `ontouchstart="SP._lpStart(event,'${it.id}')" ontouchend="SP._lpCancel()" ontouchmove="SP._lpCancel()" onmousedown="SP._lpStart(event,'${it.id}')" onmouseup="SP._lpCancel()" onmouseleave="SP._lpCancel()" onclick="SP.cardTap('${it.id}')" oncontextmenu="SP.showActions('${it.id}');return false"`;
     return `<div class="${cls}" ${lp}>
       <div class="stock-card-row"><span class="stock-card-name">${this.esc(it.name)}</span><span class="stock-card-qty">×${it.quantity}</span></div>
       ${metaText ? `<div class="stock-card-meta">${metaText}</div>` : ''}
@@ -3519,6 +3965,8 @@ const SP = {
     document.getElementById('stockHasExpiry').checked = false;
     this.toggleExpiryField();
     document.getElementById('stockEditModal').classList.add('show');
+    // 手机端不自动聚焦，避免键盘弹出遮挡「保存/取消」按钮导致无法操作
+    if (!UI.isMobile()) TimerManager.timeout('sp-focus', () => { const n = document.getElementById('stockName'); if (n) n.focus(); }, 340);
   },
   toggleExpiryField() {
     const on = document.getElementById('stockHasExpiry').checked;
@@ -3557,19 +4005,33 @@ const SP = {
     });
   },
   _lpId: null,
+  _lpFired: false,
   _lpStart(ev, id) {
     this._lpId = id;
+    this._lpFired = false;
     TimerManager.clearTimeout('sp-lp');
-    TimerManager.timeout('sp-lp', () => { this.showActions(id); }, 450);
+    TimerManager.timeout('sp-lp', () => { this._lpFired = true; this.showActions(id); }, 450);
   },
   _lpCancel() { TimerManager.clearTimeout('sp-lp'); },
+  // Quick tap (no long-press) opens the edit modal directly — avoids the
+  // "tap does nothing" dead-feeling that made mobile entry feel stuck.
+  cardTap(id) {
+    if (this._lpFired) return;   // a long-press already opened the sheet
+    this.openEdit(id);
+  },
   showActions(id) {
     const it = this.items.find(x => x.id === id); if (!it) return;
     this._lpId = id;
     document.getElementById('stockActionName').textContent = it.name;
     document.getElementById('stockActionSheet').classList.add('show');
+    const bd = document.getElementById('stockActionBackdrop');
+    if (bd) bd.classList.add('show');
   },
-  closeAction() { const el = document.getElementById('stockActionSheet'); if (el) el.classList.remove('show'); },
+  closeAction() {
+    const el = document.getElementById('stockActionSheet'); if (el) el.classList.remove('show');
+    const bd = document.getElementById('stockActionBackdrop');
+    if (bd) bd.classList.remove('show');
+  },
   actionEdit() { const id = this._lpId; this.closeAction(); this.openEdit(id); },
   actionDelete() { const id = this._lpId; this.closeAction(); this.confirmDelete(id); },
   openEdit(id) {
@@ -3585,6 +4047,8 @@ const SP = {
     this.toggleExpiryField();
     if (it.hasExpiry && it.expiryDate) document.getElementById('stockExpiry').value = it.expiryDate;
     document.getElementById('stockEditModal').classList.add('show');
+    // 手机端不自动聚焦，避免键盘弹出遮挡「保存/取消」按钮导致无法操作
+    if (!UI.isMobile()) TimerManager.timeout('sp-focus', () => { const n = document.getElementById('stockName'); if (n) n.focus(); }, 340);
   }
 };
 
@@ -3599,7 +4063,7 @@ const CK = {
   data: {
     taobao88: [],
     pdd: { A: { signIns: {} }, B: { signIns: {} }, notes: {} },
-    taobaoSignin: {}
+    tomb: { t88: [], notes: [] }
   },
   init() {
     this.load();
@@ -3641,7 +4105,9 @@ const CK = {
           });
         }
       }
-      if (d.taobaoSignin) this.data.taobaoSignin = d.taobaoSignin;
+      if (d.tomb && typeof d.tomb === 'object') {
+        this.data.tomb = { t88: Array.isArray(d.tomb.t88) ? d.tomb.t88 : [], notes: Array.isArray(d.tomb.notes) ? d.tomb.notes : [] };
+      }
     } catch (e) {}
   },
   save() { localStorage.setItem(this.KEY, JSON.stringify(this.data)); if (supabaseClient) Sync.pushBlob('checkin', this.data); },
@@ -3676,7 +4142,6 @@ const CK = {
 
   renderIndicators(ymd) {
     const ind = [];
-    if (this.data.taobaoSignin[ymd]) ind.push('<span class="ck-ic ck-ic-tao" title="\u6dd8\u5b9d\u5df2\u7b7e">\ud83c\udf51</span>');
     const a = !!this.data.pdd.A.signIns[ymd];
     const b = !!this.data.pdd.B.signIns[ymd];
     if (a && b) ind.push('<span class="ck-ic ck-ic-pdd" title="\u53cc\u8d26\u53f7\u5df2\u7b7e">\u2713\u2713</span>');
@@ -4002,6 +4467,7 @@ const CK = {
     UI.confirm({ title: '\u5220\u9664\u8be5\u676188\u8d2d\u4e70\uff1f', okText: '\u662f', cancelText: '\u5426', danger: true }).then(ok => {
       if (!ok) return;
       this.data.taobao88 = this.data.taobao88.filter(e => e.id !== id);
+      if (!this.data.tomb.t88.includes(id)) this.data.tomb.t88.push(id);
       this.save();
       this.render();
     });
@@ -4011,7 +4477,6 @@ const CK = {
     const label = this.formatDay(ymd);
     const aSigned = !!this.data.pdd.A.signIns[ymd];
     const bSigned = !!this.data.pdd.B.signIns[ymd];
-    const taoSigned = !!this.data.taobaoSignin[ymd];
     const note = this.data.pdd.notes[ymd] || '';
 
     const old = document.getElementById('ckDayOverlay');
@@ -4021,8 +4486,6 @@ const CK = {
     overlay.className = 'ck-day-overlay';
     overlay.innerHTML = '<div class="ck-day-modal">'
       + '<div class="ck-day-modal-title">\ud83d\udcc5 ' + label + '</div>'
-      + '<div class="ck-day-section"><div class="ck-day-section-title">\ud83c\udf51 \u6dd8\u5b9d\u7b7e\u5230</div>'
-      + '<button class="ck-day-toggle ' + (taoSigned ? 'on' : '') + '" data-act="tao">' + (taoSigned ? '\u2705 \u5df2\u7b7e' : '\u2b1c \u672a\u7b7e') + '</button></div>'
       + '<div class="ck-day-section"><div class="ck-day-section-title">\ud83c\udf4a \u62fc\u591a\u591a\u53cc\u8d26\u53f7</div>'
       + '<div class="ck-day-pdd-row">'
       + '<button class="ck-day-toggle ' + (aSigned ? 'on' : '') + '" data-act="pddA">\u8d26\u53f7A ' + (aSigned ? '\u2713' : '\u25cb') + '</button>'
@@ -4041,8 +4504,7 @@ const CK = {
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) this.closeDayModal();
       const act = e.target.dataset && e.target.dataset.act;
-      if (act === 'tao') this.toggleTaobaoFromModal(ymd);
-      else if (act === 'pddA') this.togglePddFromModal(ymd, 'A');
+      if (act === 'pddA') this.togglePddFromModal(ymd, 'A');
       else if (act === 'pddB') this.togglePddFromModal(ymd, 'B');
       else if (act === 'saveNote') this.savePddNoteFromModal(ymd);
       else if (act === 'add88') { this.closeDayModal(); this.openItemsInput(ymd, ymd); }
@@ -4075,10 +4537,6 @@ const CK = {
 
   closeDayModal() { const el = document.getElementById('ckDayOverlay'); if (el) el.remove(); },
 
-  toggleTaobaoFromModal(ymd) {
-    if (this.data.taobaoSignin[ymd]) delete this.data.taobaoSignin[ymd]; else this.data.taobaoSignin[ymd] = true;
-    this.save(); this.render(); this.openDayActions(ymd);
-  },
   togglePddFromModal(ymd, acc) {
     const map = this.data.pdd[acc].signIns;
     if (map[ymd]) delete map[ymd]; else map[ymd] = true;
@@ -4088,7 +4546,8 @@ const CK = {
     const inp = document.getElementById('ckPddNoteInput');
     if (!inp) return;
     const v = inp.value.trim();
-    if (v) this.data.pdd.notes[ymd] = v; else delete this.data.pdd.notes[ymd];
+    if (v) { this.data.pdd.notes[ymd] = v; this.data.tomb.notes = this.data.tomb.notes.filter(d => d !== ymd); }
+    else { delete this.data.pdd.notes[ymd]; if (!this.data.tomb.notes.includes(ymd)) this.data.tomb.notes.push(ymd); }
     this.save(); this.render();
     UI.showToast('\u5df2\u4fdd\u5b58');
     this.openDayActions(ymd);
@@ -4169,7 +4628,6 @@ const GH = {
       if (remote.checkin) {
         CK.data.taobao88 = remote.checkin.taobao88 || CK.data.taobao88;
         CK.data.pdd = remote.checkin.pdd || CK.data.pdd;
-        CK.data.taobaoSignin = remote.checkin.taobaoSignin || CK.data.taobaoSignin;
         CK.save();
       }
       SP.render(); CK.render();
@@ -4200,6 +4658,320 @@ const GH = {
   }
 };
 
+/* ===== Recurring Events (v2) ===== */
+const Recurring = {
+  WEEKDAYS: ['周一','周二','周三','周四','周五','周六','周日'], // idx -> JS getDay (idx6 => 0)
+  _ruleMatch(def, dateStr) {
+    const r = def.rule || {};
+    const d = DateUtil.parse(dateStr);
+    const gd = d.getDay();
+    const dom = d.getDate();
+    const mon = d.getMonth() + 1;
+    if (r.type === 'daily') return true;
+    if (r.type === 'weekly') return Array.isArray(r.days) && r.days.includes(gd);
+    if (r.type === 'monthly') return dom === r.dom;
+    if (r.type === 'yearly') return mon === r.month && dom === r.day;
+    if (r.type === 'interval') {
+      if (!r.anchor || !r.every) return false;
+      const a = DateUtil.parse(r.anchor);
+      const diff = Math.round((d.getTime() - a.getTime()) / 86400000);
+      return diff >= 0 && r.every > 0 && diff % r.every === 0;
+    }
+    return false;
+  },
+  matchesOn(dateStr) {
+    if (!state.recurring || !state.recurring.items || !state.recurring.items.length) return [];
+    const out = [];
+    state.recurring.items.forEach(def => {
+      const exc = (def.exceptions && def.exceptions[dateStr]) || null;
+      if (exc && exc.action === 'skip') return;            // this occurrence suppressed
+      if (exc && exc.action === 'move') {
+        if (exc.to === dateStr) out.push(def);             // moved here
+        return;                                            // original rule date moved away
+      }
+      if (this._ruleMatch(def, dateStr)) out.push(def);
+    });
+    // occurrences moved TO this date from another rule date
+    state.recurring.items.forEach(def => {
+      const ex = def.exceptions || {};
+      for (const k in ex) {
+        if (ex[k].action === 'move' && ex[k].to === dateStr && !out.includes(def)) out.push(def);
+      }
+    });
+    return out;
+  },
+  ruleDateFor(def, dateStr) {
+    if (this._ruleMatch(def, dateStr)) return dateStr;
+    const ex = def.exceptions || {};
+    for (const k in ex) if (ex[k].action === 'move' && ex[k].to === dateStr) return k;
+    return dateStr;
+  },
+  addException(defId, ruleDate, action, to) {
+    const def = (state.recurring.items || []).find(x => x.id === defId);
+    if (!def) return;
+    if (!def.exceptions) def.exceptions = {};
+    def.exceptions[ruleDate] = { action, to: to || null, at: Date.now() };
+    this.upsert(def);
+  },
+  removeException(defId, ruleDate) {
+    const def = (state.recurring.items || []).find(x => x.id === defId);
+    if (!def || !def.exceptions || !def.exceptions[ruleDate]) return;
+    delete def.exceptions[ruleDate];
+    this.upsert(def);
+  },
+  reschedule(defId, ruleDate, toDate) {
+    const def = (state.recurring.items || []).find(x => x.id === defId);
+    if (!def) return;
+    const r = def.rule || {};
+    if (r.type === 'interval') {
+      // re-anchor: future occurrences recomputed from the actual date
+      def.rule = Object.assign({}, r, { anchor: toDate });
+      if (def.exceptions && def.exceptions[ruleDate]) delete def.exceptions[ruleDate];
+    } else {
+      this.addException(defId, ruleDate, 'move', toDate);
+    }
+    this.upsert(def);
+  },
+  exceptionCount(def) {
+    return def.exceptions ? Object.keys(def.exceptions).length : 0;
+  },
+  ruleText(def) {
+    const r = def.rule || {};
+    const wd = i => this.WEEKDAYS[i === 0 ? 6 : i - 1];
+    if (r.type === 'daily') return '每天';
+    if (r.type === 'weekly') return '每周 ' + ((r.days || []).map(wd).join('、') || '—');
+    if (r.type === 'monthly') return '每月 ' + r.dom + ' 号';
+    if (r.type === 'yearly') return '每年 ' + r.month + '月' + r.day + '日';
+    if (r.type === 'interval') return '每 ' + r.every + ' 天（自 ' + r.anchor + '）';
+    return '';
+  },
+  upsert(def) {
+    if (!state.recurring.items) state.recurring.items = [];
+    const i = state.recurring.items.findIndex(x => x.id === def.id);
+    if (i >= 0) state.recurring.items[i] = def; else state.recurring.items.push(def);
+    state.recurring.tomb = (state.recurring.tomb || []).filter(id => id !== def.id);
+    this._persist();
+  },
+  remove(id) {
+    state.recurring.items = (state.recurring.items || []).filter(x => x.id !== id);
+    state.recurring.tomb = Array.from(new Set([...(state.recurring.tomb || []), id]));
+    this._persist();
+  },
+  _persist() {
+    Storage.save();
+    try { if (supabaseClient) Sync.pushBlob('recurring', state.recurring); } catch(e) {}
+    if (UI && UI.render) UI.render();
+  }
+};
+
+UI.mergedForDate = function(date) {
+  const real = Entries.getByDate(date);
+  const matches = Recurring.matchesOn(date);
+  const rec = matches.map(def => {
+    const ruleDate = Recurring.ruleDateFor(def, date);
+    const exc = (def.exceptions && def.exceptions[ruleDate]) || null;
+    const moved = exc && exc.action === 'move';
+    return {
+      id: 'rec_' + def.id,
+      category: def.category,
+      content: (def.icon ? def.icon + ' ' : '') + def.title,
+      recurring: true,
+      defId: def.id,
+      adjusted: !!moved,
+      ruleDate: ruleDate
+    };
+  });
+  return { real, rec, all: rec.concat(real) };
+};
+
+/* ---- Recurring Manager UI ---- */
+UI._recEditingId = null;
+UI._recPresets = {
+  birthday: { icon:'🎂', title:'生日', category:'thoughts', rule:{type:'yearly'} },
+  period:   { icon:'🩸', title:'经期', category:'milktea', rule:{type:'interval', every:30, anchor: DateUtil.format(new Date())} },
+  anniv:    { icon:'💍', title:'纪念日', category:'thoughts', rule:{type:'yearly'} },
+  weekly:   { icon:'', title:'', category:'work', rule:{type:'weekly', days:[]} },
+  monthly:  { icon:'', title:'', category:'work', rule:{type:'monthly', dom:1} },
+};
+UI.openRecurringManager = function(defId) {
+  const sel = document.getElementById('recCategory');
+  if (sel && !sel.options.length) {
+    CATEGORIES.forEach(c => {
+      const o = document.createElement('option');
+      o.value = c.id; o.textContent = c.icon + ' ' + c.name;
+      sel.appendChild(o);
+    });
+  }
+  UI.recEditorCancel();
+  UI.renderRecurringList();
+  document.getElementById('recurringModal').classList.add('show');
+  if (defId) UI.openRecurringEditor(defId);
+};
+UI.renderRecurringList = function() {
+  const box = document.getElementById('recurringList');
+  if (!box) return;
+  const items = (state.recurring.items || []);
+  if (!items.length) {
+    box.innerHTML = '<div class="setting-hint" style="text-align:center;padding:12px 0">还没有重复事件，点下方「＋ 自定义」或用上面的快捷预设添加吧～</div>';
+    return;
+  }
+  box.innerHTML = items.map(def => {
+    const cat = CAT_MAP[def.category] || CAT_MAP.work;
+    return `<div class="rec-item">
+      <div class="rec-item-dot" style="background:${cat.color}"></div>
+      <div class="rec-item-main">
+        <div class="rec-item-title">${(def.icon ? def.icon + ' ' : '') + UI.escapeHtml(def.title)}</div>
+        <div class="rec-item-rule">${UI.escapeHtml(Recurring.ruleText(def))}${Recurring.exceptionCount(def) ? ' · <span style="color:var(--c-milktea);font-weight:600">'+Recurring.exceptionCount(def)+' 次已调整</span>' : ''}</div>
+      </div>
+      <div class="rec-item-actions">
+        <button class="rec-item-btn" onclick="UI.openRecurringEditor('${def.id}')">编辑</button>
+        <button class="rec-item-btn" onclick="UI.deleteRecurringConfirm('${def.id}')">删除</button>
+      </div>
+    </div>`;
+  }).join('');
+};
+UI.openRecurringEditor = function(defId, preset) {
+  UI._recEditingId = defId || null;
+  const p = preset ? UI._recPresets[preset] : null;
+  const def = defId ? (state.recurring.items || []).find(x => x.id === defId) : null;
+  document.getElementById('recEditorTitle').textContent = defId ? '编辑重复事件' : '添加重复事件';
+  document.getElementById('recTitle').value = def ? def.title : (p ? p.title : '');
+  document.getElementById('recIcon').value = def ? (def.icon || '') : (p ? p.icon : '');
+  const sel = document.getElementById('recCategory');
+  sel.value = def ? def.category : (p ? p.category : 'work');
+  const rule = def ? def.rule : (p ? p.rule : { type:'weekly', days:[] });
+  document.getElementById('recType').value = rule.type || 'weekly';
+  document.getElementById('recNote').value = def ? (def.note || '') : '';
+  UI.recTypeChanged(rule);
+  document.getElementById('recDeleteBtn').style.display = defId ? '' : 'none';
+  document.getElementById('recEditor').style.display = 'block';
+};
+UI.recTypeChanged = function(presetRule) {
+  const type = document.getElementById('recType').value;
+  const box = document.getElementById('recTypeOpts');
+  let h = '';
+  if (type === 'weekly') {
+    const days = (presetRule && presetRule.days) || [];
+    h += '<div class="setting-label" style="margin-bottom:6px">选择星期</div><div class="rec-wd-row">';
+    Recurring.WEEKDAYS.forEach((name, idx) => {
+      const js = idx === 6 ? 0 : idx + 1;
+      const checked = days.includes(js) ? 'checked' : '';
+      h += `<label class="rec-wd"><input type="checkbox" class="rec-wd" value="${js}" ${checked}>${name}</label>`;
+    });
+    h += '</div>';
+  } else if (type === 'monthly') {
+    const dom = (presetRule && presetRule.dom) || 1;
+    h += '<label class="setting-label">每月几号</label><input class="setting-input" id="recDom" type="number" min="1" max="31" value="'+dom+'">';
+  } else if (type === 'yearly') {
+    const mon = (presetRule && presetRule.month) || 1;
+    const day = (presetRule && presetRule.day) || 1;
+    h += '<div style="display:flex;gap:8px"><input class="setting-input" id="recMonth" type="number" min="1" max="12" placeholder="月" value="'+mon+'"><input class="setting-input" id="recDay" type="number" min="1" max="31" placeholder="日" value="'+day+'"></div>';
+  } else if (type === 'interval') {
+    const every = (presetRule && presetRule.every) || 28;
+    const anchor = (presetRule && presetRule.anchor) || DateUtil.format(new Date());
+    h += '<label class="setting-label">每几天重复一次</label><input class="setting-input" id="recEvery" type="number" min="1" max="365" value="'+every+'">';
+    h += '<label class="setting-label" style="margin-top:8px">起始日期</label><input class="setting-input" id="recAnchor" type="date" value="'+anchor+'">';
+  }
+  box.innerHTML = h;
+};
+UI.saveRecurring = function() {
+  const title = document.getElementById('recTitle').value.trim();
+  if (!title) { UI.showToast('请填写标题'); return; }
+  const type = document.getElementById('recType').value;
+  const rule = { type };
+  if (type === 'weekly') {
+    const days = [];
+    document.querySelectorAll('#recTypeOpts .rec-wd:checked').forEach(c => days.push(+c.value));
+    if (!days.length) { UI.showToast('请至少选择一个星期'); return; }
+    rule.days = days;
+  } else if (type === 'monthly') {
+    const dom = +document.getElementById('recDom').value;
+    if (!dom || dom < 1 || dom > 31) { UI.showToast('请输入 1-31 的日期'); return; }
+    rule.dom = dom;
+  } else if (type === 'yearly') {
+    const mon = +document.getElementById('recMonth').value;
+    const day = +document.getElementById('recDay').value;
+    if (!mon || mon < 1 || mon > 12 || !day || day < 1 || day > 31) { UI.showToast('请输入有效的月-日'); return; }
+    rule.month = mon; rule.day = day;
+  } else if (type === 'interval') {
+    const every = +document.getElementById('recEvery').value;
+    const anchor = document.getElementById('recAnchor').value;
+    if (!every || every < 1) { UI.showToast('请输入大于 0 的天数'); return; }
+    if (!anchor) { UI.showToast('请选择起始日期'); return; }
+    rule.every = every; rule.anchor = anchor;
+  }
+  const def = {
+    id: UI._recEditingId || ('rec_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+    title,
+    icon: document.getElementById('recIcon').value.trim(),
+    category: document.getElementById('recCategory').value,
+    rule,
+    note: document.getElementById('recNote').value.trim(),
+    updatedAt: Date.now()
+  };
+  Recurring.upsert(def);
+  UI.showToast('已保存');
+  UI.recEditorCancel();
+  UI.renderRecurringList();
+};
+UI.deleteRecurringConfirm = function(defId) {
+  defId = defId || UI._recEditingId;
+  if (!defId) return;
+  UI.confirm({ message: '确定删除这个重复事件吗？', okText: '删除', cancelText: '取消', danger: true }).then(ok => {
+    if (!ok) return;
+    Recurring.remove(defId);
+    UI.showToast('已删除');
+    UI.recEditorCancel();
+    UI.renderRecurringList();
+  });
+};
+UI._occ = { defId: null, date: null, ruleDate: null };
+UI.openRecurringOccurrence = function(defId, dateStr) {
+  const def = (state.recurring.items || []).find(x => x.id === defId);
+  if (!def) return;
+  UI._occ = { defId, date: dateStr, ruleDate: Recurring.ruleDateFor(def, dateStr) };
+  document.getElementById('recOccTitle').textContent = (def.icon ? def.icon + ' ' : '') + (def.title || '重复事件');
+  const d = DateUtil.parse(dateStr);
+  const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+  document.getElementById('recOccDate').textContent = dateStr + ' 周' + wd;
+  const exc = (def.exceptions && def.exceptions[UI._occ.ruleDate]) || null;
+  document.getElementById('recOccRestoreBtn').style.display = exc ? '' : 'none';
+  document.getElementById('recOccDateWrap').style.display = 'none';
+  document.getElementById('recOccurrenceModal').classList.add('show');
+};
+UI.recOccSkip = function() {
+  Recurring.addException(UI._occ.defId, UI._occ.ruleDate, 'skip');
+  UI.closeModal(null, 'recOccurrenceModal');
+};
+UI.recOccReschedule = function() {
+  document.getElementById('recOccDateWrap').style.display = '';
+  document.getElementById('recOccNewDate').value = UI._occ.date;
+  document.getElementById('recOccNewDate').focus();
+};
+UI.recOccApplyNewDate = function() {
+  const nd = document.getElementById('recOccNewDate').value;
+  if (!nd) return;
+  Recurring.reschedule(UI._occ.defId, UI._occ.ruleDate, nd);
+  UI.closeModal(null, 'recOccurrenceModal');
+};
+UI.recOccRestore = function() {
+  Recurring.removeException(UI._occ.defId, UI._occ.ruleDate);
+  UI.closeModal(null, 'recOccurrenceModal');
+};
+UI.recOccEdit = function() {
+  UI.closeModal(null, 'recOccurrenceModal');
+  UI.openRecurringEditor(UI._occ.defId);
+};
+UI.recOccDelete = function() {
+  UI.closeModal(null, 'recOccurrenceModal');
+  UI.deleteRecurringConfirm(UI._occ.defId);
+};
+UI.recEditorCancel = function() {
+  UI._recEditingId = null;
+  const ed = document.getElementById('recEditor');
+  if (ed) ed.style.display = 'none';
+};
+
 /* ===== Init ===== */
 UI.init();
 TabController.init();
@@ -4208,6 +4980,21 @@ CK.init();
 Sync.pullBlobs(true);
 UI.renderDateStrip();
 UI.scrollDateStripToSelected();
+
+/* 手机端：键盘弹出时把弹窗/操作表抬到键盘上方，避免按钮被遮挡。
+   用 visualViewport 计算键盘高度写入 --kb，CSS 里 modal/action-sheet 取用。 */
+(function setupKeyboardOffset() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const apply = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    document.documentElement.style.setProperty('--kb', kb > 0 ? kb + 'px' : '0px');
+  };
+  vv.addEventListener('resize', apply);
+  vv.addEventListener('scroll', apply);
+  window.addEventListener('orientationchange', () => setTimeout(apply, 250));
+  apply();
+})();
 </script>
 </body>
 </html>
